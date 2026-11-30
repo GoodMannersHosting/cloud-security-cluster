@@ -126,6 +126,9 @@ services:
       PA_OIDC_LINK_BY_EMAIL: ${PA_OIDC_LINK_BY_EMAIL:-true}
       PA_OIDC_SYNC_USER_INFO: ${PA_OIDC_SYNC_USER_INFO:-true}
       PA_OIDC_DEFAULT_PERMISSION_TEMPLATE: ${PA_OIDC_DEFAULT_PERMISSION_TEMPLATE:-Guest}
+      # 4.5.0+ refuses OIDC template-mappings that mint superuser (Administrator)
+      # unless this is true. Required for poweradmin-admin -> Administrator.
+      PA_OIDC_ALLOW_SUPERUSER_PROVISIONING: ${PA_OIDC_ALLOW_SUPERUSER_PROVISIONING:-true}
       PA_OIDC_PERMISSION_TEMPLATE_MAPPING: ${PA_OIDC_PERMISSION_TEMPLATE_MAPPING:-poweradmin-admin=Administrator,poweradmin-viewer=Viewer}
       PA_OIDC_GENERIC_ENABLED: ${PA_OIDC_GENERIC_ENABLED:-true}
       PA_OIDC_GENERIC_NAME: Authentik

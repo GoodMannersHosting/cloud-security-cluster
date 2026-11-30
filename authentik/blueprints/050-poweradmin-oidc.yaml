@@ -45,7 +45,7 @@ entries:
       scope_name: groups
       description: Group names for OIDC RBAC
       expression: |
-        return [group.name for group in user.groups.all()]
+        return {"groups": [group.name for group in user.groups.all()]}
 
   - id: poweradmin-provider
     model: authentik_providers_oauth2.oauth2provider

@@ -14,7 +14,7 @@ entries:
       scope_name: groups
       description: Group names for OpenBao OIDC RBAC
       expression: |
-        return [group.name for group in user.groups.all()]
+        return {"groups": [group.name for group in user.groups.all()]}
 
   - id: keeper-admin-group
     model: authentik_core.group

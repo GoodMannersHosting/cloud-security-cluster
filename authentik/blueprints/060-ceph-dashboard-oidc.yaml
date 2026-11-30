@@ -1,0 +1,112 @@
+version: 1
+metadata:
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+  name: 060 Ceph dashboard OIDC
+entries:
+  - id: ceph-admin-group
+    model: authentik_core.group
+    state: present
+    identifiers:
+      name: ceph-admin
+    attrs:
+      name: ceph-admin
+
+  - id: ceph-viewer-group
+    model: authentik_core.group
+    state: present
+    identifiers:
+      name: ceph-viewer
+    attrs:
+      name: ceph-viewer
+
+  - id: ceph-access-policy
+    model: authentik_policies_expression.expressionpolicy
+    state: present
+    identifiers:
+      name: ceph-access
+    attrs:
+      name: ceph-access
+      expression: |
+        return (
+          ak_is_group_member(request.user, name="ceph-admin")
+          or ak_is_group_member(request.user, name="ceph-viewer")
+          or ak_is_group_member(request.user, name="platform-admin")
+        )
+
+  - id: ceph-roles-scope
+    model: authentik_providers_oauth2.scopemapping
+    state: present
+    identifiers:
+      scope_name: ceph
+    attrs:
+      name: Ceph dashboard roles
+      scope_name: ceph
+      description: Ceph dashboard system roles
+      expression: |
+        roles = []
+        if ak_is_group_member(user, name="ceph-admin") or ak_is_group_member(user, name="platform-admin"):
+            roles.append("administrator")
+        if ak_is_group_member(user, name="ceph-viewer"):
+            roles.append("read-only")
+        return {
+            "roles": roles,
+            "https://aws.amazon.com/tags": [{"principal_tags": {"ceph_role": roles}}],
+        }
+
+  - id: ceph-provider
+    model: authentik_providers_oauth2.oauth2provider
+    state: present
+    identifiers:
+      name: Ceph Dashboard
+    attrs:
+      name: Ceph Dashboard
+      client_type: confidential
+      client_id: ceph
+      include_claims_in_id_token: true
+      grant_types:
+        - authorization_code
+        - refresh_token
+      issuer_mode: per_provider
+      sub_mode: user_username
+      authorization_flow: !Find
+        [authentik_flows.flow, [slug, default-provider-authorization-explicit-consent]]
+      invalidation_flow: !Find
+        [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      signing_key: !Find
+        [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+      property_mappings:
+        - !Find
+          [authentik_providers_oauth2.scopemapping, [scope_name, openid]]
+        - !Find
+          [authentik_providers_oauth2.scopemapping, [scope_name, email]]
+        - !Find
+          [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
+        - !KeyOf ceph-roles-scope
+      redirect_uris:
+        - url: https://ceph.cloud.danmanners.com/oauth2/callback
+          matching_mode: strict
+
+  - id: ceph-application
+    model: authentik_core.application
+    state: present
+    identifiers:
+      slug: ceph
+    attrs:
+      name: Ceph
+      slug: ceph
+      meta_launch_url: https://ceph.cloud.danmanners.com
+      policy_engine_mode: any
+      provider: !KeyOf ceph-provider
+
+  - id: ceph-access-binding
+    model: authentik_policies.policybinding
+    state: present
+    identifiers:
+      order: 0
+      target: !Find [authentik_core.application, [slug, ceph]]
+      policy: !Find
+        [authentik_policies_expression.expressionpolicy, [name, ceph-access]]
+    attrs:
+      enabled: true
+      order: 0
