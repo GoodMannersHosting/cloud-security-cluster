@@ -2,7 +2,7 @@ name: powerdns
 
 services:
   postgresql:
-    image: docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+    image: docker.io/library/postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     container_name: powerdns-postgresql
     restart: unless-stopped
     env_file:
@@ -30,7 +30,7 @@ services:
       - no-new-privileges:true
 
   authoritative:
-    image: docker.io/powerdns/pdns-auth-51:5.1.7@sha256:a8e7fafd960caec0253d63cb0bac5ee0620d5e8ea34e942b023240f19fcdc556
+    image: docker.io/powerdns/pdns-auth-51:5.1.8@sha256:4818a2084b014ac8c2e137a2c16a05ee7e42dc7af062f833ee9d253009bea758
     container_name: powerdns-authoritative
     restart: unless-stopped
     depends_on:
@@ -90,7 +90,7 @@ services:
       - traefik.udp.services.powerdns-dns-udp.loadbalancer.server.port=53
 
   poweradmin:
-    image: docker.io/poweradmin/poweradmin:4.5.1@sha256:337565bea675630848093a915377826c80bb92f84056845ea4a29cdcbb30573e
+    image: docker.io/poweradmin/poweradmin:4.5.1@sha256:40f84cd7af23c248e008c0c109d7a809040f267384ee333fbe97e7cf7a5cfc14
     container_name: poweradmin
     restart: unless-stopped
     depends_on:
