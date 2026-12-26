@@ -7,7 +7,7 @@ networks:
 
 services:
   socket-proxy:
-    image: tecnativa/docker-socket-proxy:latest
+    image: tecnativa/docker-socket-proxy:3.4@sha256:c515059ceacd2c91caae8c89476d2bdd16d5380cd87fd408dabc11a1ba106c78
     # Unique name avoids clash with orphans from a legacy compose project.
     container_name: traefik-socket-proxy
     restart: unless-stopped
@@ -44,7 +44,7 @@ services:
       - /run
 
   traefik:
-    image: traefik:v3.7.18@sha256:9c437ac4f09ce6f4980a8544902d3475fdf70a1a7c578729581d2535dfa7d635
+    image: traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
     container_name: traefik
     restart: unless-stopped
     depends_on:
