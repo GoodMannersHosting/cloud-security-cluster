@@ -6,7 +6,8 @@ cluster_addr = "http://openbao:8201"
 
 # External plugins are declared below and OpenBao pulls, verifies, and
 # extracts them here itself on startup — no manual download/register step.
-# ${OPENBAO_PLUGINS_DIR:-./plugins} on the host must be writable (not :ro).
+# ${OPENBAO_PLUGINS_DIR:-./plugins} on the host must be owned by (or writable by)
+# the container's uid 100 — the host dir root:root 0755 causes a crash loop.
 plugin_directory = "/openbao/plugins"
 
 # secrets-aws for vault.aws.SecretBackend in infra/openbao/index.ts.

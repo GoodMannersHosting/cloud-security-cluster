@@ -58,6 +58,20 @@ grep -q '^OPENBAO_CONFIG_DIR=' "${OPENBAO_ENV}" || \
 grep -q '^OPENBAO_AWS_CREDS_DIR=' "${OPENBAO_ENV}" || \
   echo 'OPENBAO_AWS_CREDS_DIR=/opt/stacks/openbao/aws' >>"${OPENBAO_ENV}"
 
+log "Ensure OpenBao plugin dir is writable by the container"
+# The openbao image runs as uid 100; /openbao/plugins is bind-mounted here.
+# OCI plugin download (e.g. secrets-aws) re-validates/writes .oci-cache on
+# startup, so the host dir must be writable by uid 100 — root:root 0755
+# causes a crash loop in OpenBao 2.7+.
+OPENBAO_PLUGINS="${STACKS}/openbao/plugins"
+mkdir -p "${OPENBAO_PLUGINS}"
+if chown 100:100 "${OPENBAO_PLUGINS}" 2>/dev/null; then
+  chmod 0750 "${OPENBAO_PLUGINS}"
+else
+  # uid 100 unavailable on this host — world-writable fallback
+  chmod 1777 "${OPENBAO_PLUGINS}"
+fi
+
 log "Ensure Doco-CD age key on host for SOPS decrypt"
 install -d -m 0700 "${STACKS}/doco-cd"
 
