@@ -46,7 +46,10 @@ services:
     volumes:
       - ${OPENBAO_CONFIG_DIR:-./config}:/openbao/config:ro
       - ${OPENBAO_AWS_CREDS_DIR:-./aws}:/aws:ro
-      - ${OPENBAO_PLUGINS_DIR:-./plugins}:/openbao/plugins
+      # Host-managed dir (same pattern as OPENBAO_CONFIG_DIR/OPENBAO_AWS_CREDS_DIR):
+      # doco-cd otherwise mounts the artifact checkout's ./plugins, which is
+      # root:root 0755 and breaks uid-100 plugin download on startup.
+      - ${OPENBAO_PLUGINS_DIR:-/opt/stacks/openbao/plugins}:/openbao/plugins
       - ${OPENBAO_DATA_DIR:-/mnt/data/openbao}:/openbao/data
     networks:
       - openbao
