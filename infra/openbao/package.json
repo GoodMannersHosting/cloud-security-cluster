@@ -2,11 +2,11 @@
   "name": "keeper-openbao",
   "main": "index.ts",
   "dependencies": {
-    "@pulumi/pulumi": "^3.147",
-    "@pulumi/vault": "^7.0.0"
+    "@pulumi/pulumi": "^3.283.0",
+    "@pulumi/vault": "^7.15.1"
   },
   "devDependencies": {
-    "@types/node": "24.19.1",
-    "typescript": "7.0.2"
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
   }
 }

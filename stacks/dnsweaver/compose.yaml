@@ -4,7 +4,7 @@ services:
   # Scoped to the four endpoints dnsweaver needs: container inspect, the event
   # stream, /info at startup and /_ping for connectivity.
   socket-proxy:
-    image: tecnativa/docker-socket-proxy:latest
+    image: tecnativa/docker-socket-proxy:3.4@sha256:c515059ceacd2c91caae8c89476d2bdd16d5380cd87fd408dabc11a1ba106c78
     container_name: dnsweaver-socket-proxy
     restart: unless-stopped
     networks:
@@ -41,7 +41,7 @@ services:
       - /run
 
   dnsweaver:
-    image: ghcr.io/maxfield-allison/dnsweaver:v3.2.3@sha256:b97a8a1966feabcd571ddc84a3b71a7a18e6a7c53d9fd4b880c3d4e1a81181af
+    image: ghcr.io/maxfield-allison/dnsweaver:v3.6.1@sha256:f12aa9ed070fe45bc61deb8f928f4bf49f034a3f6ef91bdb916f2595f71781f4
     container_name: dnsweaver
     restart: unless-stopped
     depends_on:
