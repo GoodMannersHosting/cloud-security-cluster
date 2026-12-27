@@ -73,6 +73,18 @@ fix_secret_permissions() {
     [[ -f "${acme}" ]] && chmod 600 "${acme}"
   done
   chown -R root:root "${STACKS}" /opt/stack-secrets 2>/dev/null || true
+
+  # Plugin dir is bind-mounted from Docker (/openbao/plugins); the image
+  # runs as uid 100, so it must be writable by uid 100 — otherwise OpenBao
+  # crashes on startup re-validating/downloading OCI plugins. Applied after
+  # the root:root chown above so the container's uid 100 can still write.
+  OPENBAO_PLUGINS="${STACKS}/openbao/plugins"
+  mkdir -p "${OPENBAO_PLUGINS}" 2>/dev/null || true
+  if chown 100:100 "${OPENBAO_PLUGINS}" 2>/dev/null; then
+    chmod 0750 "${OPENBAO_PLUGINS}" 2>/dev/null || true
+  else
+    chmod 1777 "${OPENBAO_PLUGINS}" 2>/dev/null || true
+  fi
 }
 
 configure_docker_daemon() {

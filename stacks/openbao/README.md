@@ -27,8 +27,21 @@ plugin "secret" "aws" {
 The block's name (`"aws"`) is the catalog name that `vault.aws.SecretBackend`
 in `infra/openbao/index.ts` mounts — nothing else to configure there. Just
 add the block to your real `/opt/stacks/openbao/config/openbao.hcl` and
-`docker compose up -d`; `${OPENBAO_PLUGINS_DIR:-./plugins}` must be writable
-(not `:ro`) since OpenBao writes the downloaded binary there.
+`docker compose up -d`; `${OPENBAO_PLUGINS_DIR:-./plugins}` must be
+**writable by the container** — the openbao image runs as uid 100, so the
+host directory must be owned by uid 100 (or mode 1777) or OpenBao crashes
+on startup re-validating the plugin with
+`mkdir /openbao/plugins/.oci-cache: permission denied`. On the host:
+
+```bash
+mkdir -p /opt/stacks/openbao/plugins
+chown 100:100 /opt/stacks/openbao/plugins   # or: chmod 1777 /opt/stacks/openbao/plugins
+chmod 0750 /opt/stacks/openbao/plugins      # owner write, others read
+```
+
+`stacks/doco-cd/install-prod.sh` and `stacks/ops/harden-host.sh` create and
+fix this directory automatically on every install/hardening run; the compose
+mount itself is intentionally not `:ro`.
 
 To bump the version later, update `version` and `sha256sum` together —
 pull the new tag's `checksums-secrets-aws.txt` from
